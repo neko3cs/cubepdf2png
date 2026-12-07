@@ -2,11 +2,11 @@
 
 ## 全体構成と境界
 
-本システムは Windows x64 環境で単発実行される単一プロセスの CLI アプリケーション（.NET 9）である。
+本システムは Windows x64 環境で単発実行される単一プロセスの CLI アプリケーション（.NET 11）である。
 
 ```mermaid
 flowchart LR
-    subgraph Process["convertpdf2png プロセス (.NET 9 / win-x64)"]
+    subgraph Process["convertpdf2png プロセス (.NET 11 / win-x64)"]
         Entry["起動・構成層<br/>(Program)"]
         Args["引数検証モデル<br/>(CommandLineArgs)"]
         Worker["変換実行層<br/>(Worker / BackgroundService)"]
@@ -64,7 +64,7 @@ PDF のラスタライズおよび PNG 出力の実装に、NuGet パッケー�
 
 #### 背景（Context）
 
-.NET 9 の CLI ツールから追加の外部プロセスインストールを前提とせず、C# コード上から単一ページ PDF を高解像度（600 DPI）の PNG へ変換する必要がある。
+.NET 11 の CLI ツールから追加の外部プロセスインストールを前提とせず、C# コード上から単一ページ PDF を高解像度（600 DPI）の PNG へ変換する必要がある。
 
 #### 影響（Consequences）
 
@@ -135,7 +135,7 @@ Accepted
 
 ## 共通実装規約
 
-- **言語・コンパイラ設定**: C# / .NET 9 を使用し、`Nullable=enable`、`ImplicitUsings=enable`、`InvariantGlobalization=true` を有効にする。
+- **言語・コンパイラ設定**: C# / .NET 11 を使用し、`Nullable=enable`、`ImplicitUsings=enable`、`InvariantGlobalization=true` を有効にする。
 - **ファイルパス操作**: `Path.Join`、`Path.GetFileName`、`Path.ChangeExtension` などの `System.IO.Path` API を使用し、区切り文字の直接連結を避ける。
 - **引数検証と例外伝播**:
   - 想定されるコマンドライン引数の不備は `TryParse` パターンで真偽値とエラーメッセージとして返し、例外制御に依存しない。
@@ -148,7 +148,7 @@ Accepted
 
 | 非機能要件（`requirements.md`） | 実現方式 | 限界・注意点 |
 | :--- | :--- | :--- |
-| 対応環境（Windows x64 / .NET 9） | `CubePdf2Png.csproj` で `TargetFramework=net9.0`、`RuntimeIdentifier=win-x64`、`PackAsTool=true` および自己完結・AOT 発行プロパティを構成する | `Cube.Pdf.Converter` が Windows 向けネイティブライブラリに依存するため、macOS / Linux では動作しない |
+| 対応環境（Windows x64 / .NET 11） | `CubePdf2Png.csproj` で `TargetFramework=net11.0`、`RuntimeIdentifier=win-x64`、`PackAsTool=true` および自己完結・AOT 発行プロパティを構成する | `Cube.Pdf.Converter` が Windows 向けネイティブライブラリに依存するため、macOS / Linux では動作しない |
 | オフライン完結性・プライバシー | HTTP クライアントやテレメトリ SDK を依存関係に含めず、ローカルファイルシステム I/O のみで完結させる | 実行環境側の OS ログやコンソールログに出力ファイルパスが記録される点は利用者の運用に委ねる |
 | データ保全 | 入力 PDF は変換エンジンへ読み取り専用パスとして渡し、引数検証の通過前にホスト・変換処理を起動しない | 出力先に同名 PNG ファイルが存在する場合は確認なしで上書きされる。また変換途中失敗時の部分ファイル削除は行わない |
 | ライセンス適合性 | `LICENSE` ファイル、`.csproj` の `PackageLicenseExpression=Apache-2.0`、`README.md` のサードパーティ表記で管理する | 依存パッケージを追加・更新する際は、ライセンス互換性を PR レビューで確認する |

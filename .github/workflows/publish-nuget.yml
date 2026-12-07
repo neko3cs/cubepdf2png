@@ -22,7 +22,7 @@ jobs:
       - name: Setup .NET
         uses: actions/setup-dotnet@v4
         with:
-          dotnet-version: '9.0.x'
+          dotnet-version: '11.0.x'
 
       - name: Resolve package version
         id: version
@@ -43,7 +43,7 @@ jobs:
         env:
           PACKAGE_VERSION: ${{ steps.version.outputs.value }}
         run: |
-          $packArgs = @('pack', 'src/CubePdf2Png.csproj', '--configuration', 'Release', '--output', './nupkg')
+          $packArgs = @('pack', 'src/CubePdf2Png/CubePdf2Png.csproj', '--configuration', 'Release', '--output', './nupkg')
           if (-not [string]::IsNullOrWhiteSpace($env:PACKAGE_VERSION)) {
             $packArgs += "-p:Version=$env:PACKAGE_VERSION"
           }

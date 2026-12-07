@@ -19,16 +19,23 @@ public class Worker(
             Resolution = 600,
         };
 
-        var pngFilePath = Path.ChangeExtension(
-            Path.Join(
-                commandLineArgs.OutputDirPath,
-                Path.GetFileName(commandLineArgs.PdfFilePath)),
-            ".png");
+        var pngFilePath = BuildOutputPngPath(
+            commandLineArgs.PdfFilePath,
+            commandLineArgs.OutputDirPath);
         converter.Invoke(commandLineArgs.PdfFilePath, pngFilePath);
+        if (!File.Exists(pngFilePath))
+        {
+            throw new InvalidOperationException($"Failed to convert PDF to PNG: {commandLineArgs.PdfFilePath}");
+        }
 
         logger.LogInformation($"Convert to png: {pngFilePath}");
 
         applicationLifetime.StopApplication();
         return Task.CompletedTask;
     }
+
+    public static string BuildOutputPngPath(string pdfFilePath, string outputDirPath) =>
+        Path.ChangeExtension(
+            Path.Join(outputDirPath, Path.GetFileName(pdfFilePath)),
+            ".png");
 }

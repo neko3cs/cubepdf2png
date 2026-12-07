@@ -44,12 +44,12 @@
 | 順 | 検証の種類 | 採否 | ツール・コマンド・指標と閾値・正本の場所（または対象外の理由） |
 | :--- | :--- | :--- | :--- |
 | 1 | フォーマット | 採用 | ツール: `dotnet format --verify-no-changes`。基準: フォーマット違反 0 件。正本: リポジトリ直下の `.editorconfig`。 |
-| 2 | Lint（型チェック・ビルドを含む） | 採用 | ツール: `dotnet build src/CubePdf2Png.sln -c Release /warnaserror`（.NET SDK 標準アナライザー、`Nullable=enable` による Null 許容型チェック、AOT 互換性アナライザーを含む）。基準: 警告・エラー 0 件。正本: `src/CubePdf2Png.csproj`。 |
+| 2 | Lint（型チェック・ビルドを含む） | 採用 | ツール: `dotnet build src/CubePdf2Png.slnx -c Release /warnaserror`（.NET SDK 標準アナライザー、`Nullable=enable` による Null 許容型チェック、AOT 互換性アナライザーを含む）。基準: 警告・エラー 0 件。正本: `src/CubePdf2Png/CubePdf2Png.csproj`。 |
 | 3 | ユニットテスト | 採用 | ツール: `xUnit`（`dotnet test`）+ `coverlet.collector`。基準: 全件合格。カバレッジはインテグレーションテストと合算して計測し、行カバレッジ 80% 以上・分岐カバレッジ 70% 以上。除外対象: `Program.cs` のホスト起動ブートストラップ。正本: テストプロジェクトおよび CI ワークフロー。 |
 | 4 | インテグレーションテスト | 採用 | ツール: `xUnit`（Windows x64 環境で `dotnet test`）。基準: 全件合格。カバレッジはユニットテストと合算して計測。正本: テストプロジェクトおよび CI ワークフロー。 |
 | 5 | シナリオテスト | 採用 | ツール: `xUnit` からビルド済み `convertpdf2png` 実行ファイルを起動（Windows x64 環境）。基準: 全件合格。カバレッジ計測対象外。正本: テストプロジェクトおよび CI ワークフロー。 |
 | 6 | ミューテーションテスト | 対象外 | 理由: 独自ロジックの規模が小さく（主に入力検証と出力パス導出）、変換本体は外部ライブラリ（`Cube.Pdf.Converter`）へ委譲しているため、Stryker.NET 等の導入・実行コストに対して検出できる欠陥の増加が見合わない。独自ロジックが拡大した段階で再検討する。 |
-| 7 | セキュリティ検証（静的解析・依存ライブラリの脆弱性監査・Sanitizer） | 採用（静的解析・脆弱性監査）／対象外（Sanitizer） | **依存ライブラリの脆弱性監査**: `dotnet list src/CubePdf2Png.sln package --vulnerable --include-transitive`。重大度ポリシー: Critical / High が 1 件以上あれば不合格、Moderate / Low はトリアージ対象。承認済み例外は理由と期限を明記して管理する。<br>**静的解析**: Lint に含まれる .NET SDK 標準セキュリティアナライザー（`CAxxxx`）で警告 0 件。<br>**Sanitizer**: 対象外（理由: マネージド C# / .NET コードで構成されており、C/C++ 向けメモリ Sanitizer の適用対象ではない。ネイティブ Ghostscript 層は依存パッケージ更新で追従する）。 |
+| 7 | セキュリティ検証（静的解析・依存ライブラリの脆弱性監査・Sanitizer） | 採用（静的解析・脆弱性監査）／対象外（Sanitizer） | **依存ライブラリの脆弱性監査**: `dotnet list src/CubePdf2Png.slnx package --vulnerable --include-transitive`。重大度ポリシー: Critical / High が 1 件以上あれば不合格、Moderate / Low はトリアージ対象。承認済み例外は理由と期限を明記して管理する。<br>**静的解析**: Lint に含まれる .NET SDK 標準セキュリティアナライザー（`CAxxxx`）で警告 0 件。<br>**Sanitizer**: 対象外（理由: マネージド C# / .NET コードで構成されており、C/C++ 向けメモリ Sanitizer の適用対象ではない。ネイティブ Ghostscript 層は依存パッケージ更新で追従する）。 |
 
 ## 終了条件
 
@@ -74,6 +74,6 @@
 
 ### 検証限界と補完方針
 
-- **自動テスト・CI 基盤の未整備**: 現時点でリポジトリにテストプロジェクト、`.editorconfig`、CI ワークフローが存在しないため、品質ゲートの自動検証はまだ実行できない。整備されるまでは Windows x64 ローカル環境での手動ビルド・手動実行・目視確認で補完し、未確認範囲を PR に明記する。
+- **自動テスト・CI 基盤の段階的整備**: ユニットテスト・インテグレーションテスト・シナリオテストのテストプロジェクト（`src/CubePdf2Png.Tests`）およびローカル実行用の `Makefile` は整備済みだが、`.editorconfig`・PR 向け CI ワークフローは未整備である。未整備範囲は Windows x64 環境での手動確認で補完し、未確認範囲を PR に明記する。
 - **OS 依存による実行制約**: `Cube.Pdf.Converter` が Windows x64 依存のため、macOS / Linux 環境ではインテグレーションテストおよびシナリオテストを実行できない。CI の `windows-latest` ランナー上で必ず実行することで担保する。
 - **画像描画品質の自動判定限界**: 自動テストでは PNG ファイルの生成・サイズ・ヘッダ・解像度メタデータの検証に留まり、フォント代替やレイアウト崩れなどの視覚品質は完全には検出できない。代表的な PDF を用いた受け入れテストの目視確認で補完する。
