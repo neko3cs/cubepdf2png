@@ -1,0 +1,9 @@
+<Solution>
+  <Configurations>
+    <Platform Name="Any CPU" />
+    <Platform Name="x64" />
+    <Platform Name="x86" />
+  </Configurations>
+  <Project Path="CubePdf2Png.Tests/CubePdf2Png.Tests.csproj" />
+  <Project Path="CubePdf2Png/CubePdf2Png.csproj" />
+</Solution>

@@ -16,7 +16,7 @@
   </ItemGroup>
 
   <ItemGroup>
-    <ProjectReference Include="..\..\src\CubePdf2Png.csproj" AdditionalProperties="RuntimeIdentifier=;SelfContained=false;PublishAot=false;PublishSingleFile=false" />
+    <ProjectReference Include="..\CubePdf2Png\CubePdf2Png.csproj" AdditionalProperties="RuntimeIdentifier=;SelfContained=false;PublishAot=false;PublishSingleFile=false" />
   </ItemGroup>
 
   <ItemGroup>

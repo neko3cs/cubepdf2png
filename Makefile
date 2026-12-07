@@ -1,8 +1,8 @@
 DOTNET ?= dotnet
 CONFIGURATION ?= Release
-SOLUTION := src/CubePdf2Png.sln
-PROJECT := src/CubePdf2Png.csproj
-TEST_PROJECT := tests/CubePdf2Png.Tests/CubePdf2Png.Tests.csproj
+SOLUTION := src/CubePdf2Png.slnx
+PROJECT := src/CubePdf2Png/CubePdf2Png.csproj
+TEST_PROJECT := src/CubePdf2Png.Tests/CubePdf2Png.Tests.csproj
 NUPKG_DIR ?= nupkg
 VERSION ?=
 
