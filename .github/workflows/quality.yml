@@ -1,0 +1,92 @@
+name: Quality Gate
+
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  quality:
+    runs-on: windows-latest
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup .NET
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '11.0.x'
+
+      - name: Restore dependencies
+        run: dotnet restore src/CubePdf2Png.slnx
+
+      - name: 1. Format check
+        run: dotnet format src/CubePdf2Png.slnx --verify-no-changes --no-restore
+
+      - name: 2. Lint and build (warnings as errors)
+        run: dotnet build src/CubePdf2Png.slnx --configuration Release --no-restore -p:Deterministic=true
+
+      - name: 3 & 4. Unit and Integration tests with coverage
+        run: |
+          dotnet test src/CubePdf2Png.Tests/CubePdf2Png.Tests.csproj `
+            --configuration Release `
+            --no-build `
+            --filter "Category=Unit|Category=Integration" `
+            --collect:"XPlat Code Coverage" `
+            --settings src/CubePdf2Png.Tests/coverlet.runsettings `
+            --results-directory TestResults `
+            --verbosity normal
+        shell: pwsh
+
+      - name: Verify coverage thresholds (Line >= 80%, Branch >= 70%)
+        shell: pwsh
+        run: |
+          $covFile = Get-ChildItem -Path TestResults -Filter coverage.cobertura.xml -Recurse | Select-Object -First 1
+          if (-not $covFile) { throw "coverage.cobertura.xml not found." }
+          [xml]$xml = Get-Content $covFile.FullName
+          $lineRate = [double]$xml.coverage.'line-rate' * 100
+          $branchRate = [double]$xml.coverage.'branch-rate' * 100
+          Write-Host ("Coverage: Line={0:N2}% (min 80%), Branch={1:N2}% (min 70%)" -f $lineRate, $branchRate)
+          if ($lineRate -lt 80 -or $branchRate -lt 70) {
+            throw "Coverage threshold not met."
+          }
+
+      - name: 5. Scenario tests
+        run: |
+          dotnet test src/CubePdf2Png.Tests/CubePdf2Png.Tests.csproj `
+            --configuration Release `
+            --no-build `
+            --filter "Category=Scenario" `
+            --verbosity normal
+        shell: pwsh
+
+      - name: 7. Vulnerability audit (fail on Critical / High)
+        shell: pwsh
+        run: |
+          dotnet list src/CubePdf2Png.slnx package --vulnerable --include-transitive
+          $json = dotnet list src/CubePdf2Png.slnx package --vulnerable --include-transitive --format json | ConvertFrom-Json
+          $highOrCritical = @()
+          foreach ($proj in $json.projects) {
+            foreach ($fw in $proj.frameworks) {
+              foreach ($pkg in @($fw.topLevelPackages) + @($fw.transitivePackages)) {
+                if ($null -eq $pkg) { continue }
+                foreach ($vuln in @($pkg.vulnerabilities)) {
+                  if ($vuln.severity -in @('Critical', 'High')) {
+                    $highOrCritical += "$($pkg.id) $($pkg.resolvedVersion) ($($vuln.severity))"
+                  }
+                }
+              }
+            }
+          }
+          if ($highOrCritical.Count -gt 0) {
+            throw "Critical/High vulnerabilities detected: $($highOrCritical -join ', ')"
+          }
+
+      - name: Verify NuGet Tool pack (Native AOT win-x64)
+        run: dotnet pack src/CubePdf2Png/CubePdf2Png.csproj --configuration Release --no-restore --output ./nupkg -p:Deterministic=true -p:ContinuousIntegrationBuild=true
