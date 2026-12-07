@@ -15,9 +15,21 @@ public sealed class CliScenarioTests : IDisposable
 
     public void Dispose() => _workspace.Dispose();
 
+    private static string ResolveDotnetHost()
+    {
+        var processPath = Environment.ProcessPath;
+        if (!string.IsNullOrEmpty(processPath) &&
+            Path.GetFileNameWithoutExtension(processPath).Equals("dotnet", StringComparison.OrdinalIgnoreCase))
+        {
+            return processPath;
+        }
+
+        return "dotnet";
+    }
+
     private static async Task<CliRunResult> RunCliAsync(string[] args, string? workingDirectory = null)
     {
-        var dotnetHost = Environment.ProcessPath ?? "dotnet";
+        var dotnetHost = ResolveDotnetHost();
         var appDll = Path.Combine(AppContext.BaseDirectory, "CubePdf2Png.dll");
         File.Exists(appDll).ShouldBeTrue($"Built CLI assembly should exist at {appDll}");
 
