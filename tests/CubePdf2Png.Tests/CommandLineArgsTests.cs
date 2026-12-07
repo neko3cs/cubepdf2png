@@ -1,5 +1,6 @@
 namespace CubePdf2Png.Tests;
 
+[Trait("Category", "Unit")]
 public sealed class CommandLineArgsTests : IDisposable
 {
     private const string UsageMessage = "Usage: convertpdf2png <PdfFilePath> <OutputDirPath>";
