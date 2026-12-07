@@ -56,7 +56,7 @@ flowchart LR
 
 #### ステータス（Status）
 
-Proposed
+Accepted
 
 #### 意思決定内容（Decision）
 
@@ -81,7 +81,7 @@ PDF のラスタライズおよび PNG 出力の実装に、NuGet パッケー�
 
 #### ステータス（Status）
 
-Proposed
+Accepted
 
 #### 意思決定内容（Decision）
 
@@ -105,7 +105,7 @@ Proposed
 
 #### ステータス（Status）
 
-Proposed
+Accepted
 
 #### 意思決定内容（Decision）
 
