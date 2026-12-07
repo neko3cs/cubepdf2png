@@ -23,6 +23,10 @@ public class Worker(
             commandLineArgs.PdfFilePath,
             commandLineArgs.OutputDirPath);
         converter.Invoke(commandLineArgs.PdfFilePath, pngFilePath);
+        if (!File.Exists(pngFilePath))
+        {
+            throw new InvalidOperationException($"Failed to convert PDF to PNG: {commandLineArgs.PdfFilePath}");
+        }
 
         logger.LogInformation($"Convert to png: {pngFilePath}");
 
